@@ -45,6 +45,7 @@
         .badge.bg-primary {
             background-color: #524DA1 !important;
         }
+
         .badge.bg-info {
             background-color: #524DA1 !important;
         }
@@ -157,12 +158,12 @@
                                         Файл формата {{ ext }}
                                     </small>
                                 </div>
-                                <a href="{{ url_for('download_original_file', filename=original_info.filename) }}"
+                                <!--<a href="{{ url_for('download_original_file', filename=original_info.filename) }}"
                                    class="btn btn-primary btn-sm"
                                    download
                                    title="Скачать оригинальный файл">
                                     <i class="bi bi-download me-1"></i>Скачать
-                                </a>
+                                </a>-->
                             </div>
 
                             <!--<div class="mt-3">
@@ -309,7 +310,8 @@
 
                                     {% if result.analysis_id %}
                                     <a href="{{ url_for('download_result_file', analysis_id=result.analysis_id) }}"
-                                       class="btn btn-outline-success btn-sm">
+                                       class="btn btn-outline-success btn-sm"
+                                       style="color: #524DA1 !important; border-color: #524DA1 !important;">
                                         <i class="bi bi-file-text me-1"></i>
                                         Скачать результат анализа (TXT)
                                     </a>

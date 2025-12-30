@@ -72,9 +72,14 @@ def save_analysis_result(result_id, result_data, original_info):
         return None, None
 
 
+import re
+import math
+
 def calculate_semantic_similarity(original: str, transcribed: str) -> str:
     def get_words(text):
-        words = re.findall(r'\b\w{2,}\b', text.lower())
+        # Извлекаем слова на русском, английском и с цифрами
+        # Используем Unicode для поддержки всех языков
+        words = re.findall(r'\b[а-яёa-z][а-яёa-z0-9]*\b', text.lower(), re.IGNORECASE)
         return words
 
     words1 = get_words(original)
@@ -87,6 +92,8 @@ def calculate_semantic_similarity(original: str, transcribed: str) -> str:
 
     def compute_tf(words):
         word_count = len(words)
+        if word_count == 0:
+            return {}
         tf_dict = {}
         for word in words:
             tf_dict[word] = tf_dict.get(word, 0) + 1
@@ -97,23 +104,28 @@ def calculate_semantic_similarity(original: str, transcribed: str) -> str:
     tf1 = compute_tf(words1)
     tf2 = compute_tf(words2)
 
+    # Если один из TF пуст (маловероятно, но для надежности)
+    if not tf1 or not tf2:
+        return "0%"
+
     num_docs = 2
     idf_dict = {}
 
     for word in all_words:
         count = 0
-        if word in words1:
+        if word in tf1:
             count += 1
-        if word in words2:
+        if word in tf2:
             count += 1
+        # Используем smoothing
         idf_dict[word] = math.log((num_docs + 1) / (count + 1)) + 1
 
     vector1 = []
     vector2 = []
 
     for word in all_words:
-        tf_idf1 = tf1.get(word, 0) * idf_dict[word]
-        tf_idf2 = tf2.get(word, 0) * idf_dict[word]
+        tf_idf1 = tf1.get(word, 0) * idf_dict.get(word, 0)
+        tf_idf2 = tf2.get(word, 0) * idf_dict.get(word, 0)
         vector1.append(tf_idf1)
         vector2.append(tf_idf2)
 
